@@ -3,9 +3,13 @@ package com.rodrigo.escuela.services.aulas;
 
 import com.rodrigo.escuela.dto.aulas.AulasRequest;
 import com.rodrigo.escuela.dto.aulas.AulasResponse;
+import com.rodrigo.escuela.dto.maestros.MaestrosRequest;
 import com.rodrigo.escuela.entities.Aula;
+import com.rodrigo.escuela.exceptions.ConflictoException;
+import com.rodrigo.escuela.exceptions.EntidadRelacionadaException;
 import com.rodrigo.escuela.mappers.AulaMapper;
 import com.rodrigo.escuela.repositories.AulaRepository;
+import com.rodrigo.escuela.repositories.GrupoRepository;
 import com.rodrigo.escuela.utils.ServiceUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,6 +25,7 @@ import java.util.List;
 public class AulaServiceImpl implements AulaService {
 
     private final AulaMapper aulaMapper;
+    private final GrupoRepository grupoRepository;
     private final AulaRepository aulaRepository;
 
     @Override
@@ -41,7 +46,7 @@ public class AulaServiceImpl implements AulaService {
     public AulasResponse registrar(AulasRequest request) {
         log.info("Registrando nueva aula...");
 
-        //validarDatosUnicos(request);
+        validarDatosUnicos(request);
 
         Aula aula = aulaMapper.requestAEntidad(request);
         aulaRepository.saveAndFlush(aula);
@@ -56,7 +61,7 @@ public class AulaServiceImpl implements AulaService {
         Aula aula = obtenerAula(id);
         log.info("Actualizando aula con id: {}", id);
 
-        //validarCambiosUnicos(request, id);
+        validarCambiosUnicos(request, id);
 
         aula.actualizar(
                 request.nombre(),
@@ -75,6 +80,11 @@ public class AulaServiceImpl implements AulaService {
 
         log.info("Eliminando aula con el id {}", id);
 
+        if (grupoRepository.existsByAulaId(id))
+            throw new EntidadRelacionadaException(
+                    "No se puede eliminar el alumno ya que: " +
+                            "tiene inscripciones asignadas ");
+
 
         aulaRepository.delete(aula);
 
@@ -83,20 +93,26 @@ public class AulaServiceImpl implements AulaService {
         log.info("Aula con id {} eliminado", aula);
 
     }
-    private Aula obtenerAula(Long id){
+
+    private Aula obtenerAula(Long id) {
         return ServiceUtils.obtenerEntidadException(
                 aulaRepository, id, Aula.class);
     }
 
-//    private void validarDatosUnicos(AulasRequest request){
-//        log.info("Validadno email unico... ");
-//
-//        if (maestroRepository.existsByEmailIgnoreCase(request.email().trim()))
-//            throw new ConflictoException("Ya existe un maestro con el email: "+ request.email());
-//
-//        log.info("Validadno email unico... ");
-//
-//        if (maestroRepository.existsByTelefono(request.telefono().trim()))
-//            throw new ConflictoException("Ya existe un maestro con el telefono: "+ request.telefono());
-//    }
+    private void validarDatosUnicos(AulasRequest request) {
+        log.info("Validadno email unico... ");
+
+        if (aulaRepository.existsByNombreIgnoreCase(request.nombre().trim()))
+            throw new ConflictoException("Ya existe una aula con el nombre: " + request.nombre());
+
+    }
+
+    private void validarCambiosUnicos(AulasRequest request, Long id) {
+
+        log.info("Validadno cambio de aula unico... ");
+
+        if (aulaRepository.existsByNombreIgnoreCaseAndIdNot(request.nombre().trim(), id))
+            throw new ConflictoException("Ya existe una aula con el nombre: " +
+                    request.nombre());
+    }
 }
