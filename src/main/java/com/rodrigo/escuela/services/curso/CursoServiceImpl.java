@@ -3,8 +3,11 @@ package com.rodrigo.escuela.services.curso;
 import com.rodrigo.escuela.dto.cursos.CursosRequest;
 import com.rodrigo.escuela.dto.cursos.CursosResponse;
 import com.rodrigo.escuela.entities.Curso;
+import com.rodrigo.escuela.exceptions.ConflictoException;
+import com.rodrigo.escuela.exceptions.EntidadRelacionadaException;
 import com.rodrigo.escuela.mappers.CursoMapper;
 import com.rodrigo.escuela.repositories.CursoRepository;
+import com.rodrigo.escuela.repositories.GrupoRepository;
 import com.rodrigo.escuela.utils.ServiceUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,6 +23,7 @@ import java.util.List;
 public class CursoServiceImpl implements CursoService {
 
     private final CursoRepository cursoRepository;
+    private final GrupoRepository grupoRepository;
     private final CursoMapper cursoMapper;
 
     @Override
@@ -40,7 +44,7 @@ public class CursoServiceImpl implements CursoService {
     public CursosResponse registrar(CursosRequest request) {
         log.info("Registrando nueva curso...");
 
-        //validarDatosUnicos(request);
+        validarDatosUnicos(request);
 
         Curso curso = cursoMapper.requestAEntidad(request);
         cursoRepository.saveAndFlush(curso);
@@ -55,7 +59,7 @@ public class CursoServiceImpl implements CursoService {
         Curso curso = obtenerCurso(id);
         log.info("Actualizando curso con id: {}", id);
 
-        //validarCambiosUnicos(request, id);
+        validarCambiosUnicos(request, id);
 
         curso.actualizar(
                 request.nombre(),
@@ -76,6 +80,11 @@ public class CursoServiceImpl implements CursoService {
 
         log.info("Eliminando curso con el id {}", id);
 
+        if(grupoRepository.existsByCurso(id))
+            throw new EntidadRelacionadaException(
+                    "No se puede eliminar el curso ya que: " +
+                            "tiene grupos asignados "
+            );
 
         cursoRepository.delete(curso);
 
@@ -86,5 +95,22 @@ public class CursoServiceImpl implements CursoService {
 
     private Curso obtenerCurso(Long id){
         return ServiceUtils.obtenerEntidadException(cursoRepository, id, Curso.class);
+    }
+
+    private void validarDatosUnicos(CursosRequest request) {
+        log.info("Validadno nombre unico... ");
+
+        if (cursoRepository.existsByNombreIgnoreCase(request.nombre().trim()))
+            throw new ConflictoException("Ya existe un curso con el nombre: " + request.nombre());
+
+    }
+
+    private void validarCambiosUnicos(CursosRequest request, Long id) {
+
+        log.info("Validadno cambio de aula unico... ");
+
+        if (cursoRepository.existsByNombreIgnoreCaseAndIdNot(request.nombre().trim(), id))
+            throw new ConflictoException("Ya existe un curso con el nombre: " +
+                    request.nombre());
     }
 }

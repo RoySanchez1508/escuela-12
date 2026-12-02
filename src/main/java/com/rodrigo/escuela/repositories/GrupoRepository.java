@@ -8,4 +8,8 @@ import org.springframework.stereotype.Repository;
 public interface GrupoRepository extends JpaRepository<Grupo, Long> {
 
     boolean existsByMaestroId(Long idMaestro);
+
+    boolean existsByAulaId(Long idAula);
+
+    boolean existsByCurso(Long idCurso);
 }
