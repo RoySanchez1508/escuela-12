@@ -48,15 +48,20 @@ public class Maestro {
             String apellidoMaterno, String email,
             String telefono){
 
-        StringCustomUtils.validarTamanio(nombre, 5, 50,"El nombre es requerido y debe tener entre 5 y 50 caracteres");
+        StringCustomUtils.validarTamanio(nombre,
+                5, 50,"El nombre es requerido y debe tener entre 5 y 50 caracteres");
 
-        StringCustomUtils.validarTamanio(apellidoPaterno, 5, 50, "El apellido paterno es requerido y debe de tener entre 5 y 50 caracteres");
+        StringCustomUtils.validarTamanio(apellidoPaterno,
+                5, 50, "El apellido paterno es requerido y debe de tener entre 5 y 50 caracteres");
 
-        StringCustomUtils.validarTamanio(apellidoMaterno, 5, 50, "El apellido materno es requerido y debe de tener entre 5 y 50 caracteres");
+        StringCustomUtils.validarTamanio(apellidoMaterno,
+                5, 50, "El apellido materno es requerido y debe de tener entre 5 y 50 caracteres");
 
-        StringCustomUtils.validarTamanio(email, 10, 100, "El email es requerido y debe de tener entre 10 y 100 caracteres");
+        StringCustomUtils.validarTamanio(email,
+                10, 100, "El email es requerido y debe de tener entre 10 y 100 caracteres");
 
-        StringCustomUtils.validarTamanio(telefono, 10, 10, "El telefono es requerido y debe de tener 10 caracteres");
+        StringCustomUtils.validarTamanio(telefono,
+                10, 10, "El telefono es requerido y debe de tener 10 caracteres");
 
     }
 

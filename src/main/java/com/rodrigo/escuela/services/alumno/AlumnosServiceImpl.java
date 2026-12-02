@@ -1,4 +1,4 @@
-package com.rodrigo.escuela.services;
+package com.rodrigo.escuela.services.alumno;
 
 import com.rodrigo.escuela.dto.alumnos.AlumnosRequest;
 import com.rodrigo.escuela.dto.alumnos.AlumnosResponse;
@@ -37,7 +37,7 @@ public class AlumnosServiceImpl implements AlumnoService {
 
     @Override
     public AlumnosResponse obtenerPorId(Long id) {
-        return null;
+        return alumnoMapper.entidadAResponse(obtenerAlumno(id));
     }
 
     @Override
