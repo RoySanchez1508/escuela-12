@@ -1,4 +1,4 @@
-package com.rodrigo.escuela.services;
+package com.rodrigo.escuela.services.maestro;
 
 import com.rodrigo.escuela.dto.maestros.MaestrosRequest;
 import com.rodrigo.escuela.dto.maestros.MaestrosResponse;
@@ -98,7 +98,6 @@ public class MaestroServiceImpl implements MaestroService {
     public MaestrosResponse obtenerPorId (Long id){
         return maestroMapper.entidadAResponse(obtenerMaestro(id));
     }
-
 
     private Maestro obtenerMaestro (Long id){
         return ServiceUtils.obtenerEntidadException(

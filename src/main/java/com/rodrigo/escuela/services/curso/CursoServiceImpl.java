@@ -1,0 +1,90 @@
+package com.rodrigo.escuela.services.curso;
+
+import com.rodrigo.escuela.dto.cursos.CursosRequest;
+import com.rodrigo.escuela.dto.cursos.CursosResponse;
+import com.rodrigo.escuela.entities.Curso;
+import com.rodrigo.escuela.mappers.CursoMapper;
+import com.rodrigo.escuela.repositories.CursoRepository;
+import com.rodrigo.escuela.utils.ServiceUtils;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+@Transactional
+@Slf4j
+public class CursoServiceImpl implements CursoService {
+
+    private final CursoRepository cursoRepository;
+    private final CursoMapper cursoMapper;
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CursosResponse> listar() {
+        log.info("Listando todos los curso...");
+        return cursoRepository.findAll().stream()
+                .map(cursoMapper::entidadAResponse).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CursosResponse obtenerPorId(Long id) {
+        return cursoMapper.entidadAResponse(obtenerCurso(id));
+    }
+
+    @Override
+    public CursosResponse registrar(CursosRequest request) {
+        log.info("Registrando nueva curso...");
+
+        //validarDatosUnicos(request);
+
+        Curso curso = cursoMapper.requestAEntidad(request);
+        cursoRepository.saveAndFlush(curso);
+
+        log.info("Nueva aula {} registro", curso);
+
+        return cursoMapper.entidadAResponse(curso);
+    }
+
+    @Override
+    public CursosResponse actualizar(CursosRequest request, Long id) {
+        Curso curso = obtenerCurso(id);
+        log.info("Actualizando curso con id: {}", id);
+
+        //validarCambiosUnicos(request, id);
+
+        curso.actualizar(
+                request.nombre(),
+                request.descripcion(),
+                request.creditos());
+
+        cursoRepository.saveAndFlush(curso);
+
+        log.info("Curso {} actualizado", curso);
+
+        return cursoMapper.entidadAResponse(curso);
+    }
+
+    @Override
+    public void eliminar(Long id) {
+
+        Curso curso = obtenerCurso(id);
+
+        log.info("Eliminando curso con el id {}", id);
+
+
+        cursoRepository.delete(curso);
+
+        cursoRepository.flush();
+
+        log.info("Curso con id {} eliminado", curso);
+    }
+
+    private Curso obtenerCurso(Long id){
+        return ServiceUtils.obtenerEntidadException(cursoRepository, id, Curso.class);
+    }
+}
