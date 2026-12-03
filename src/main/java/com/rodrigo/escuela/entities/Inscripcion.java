@@ -51,6 +51,14 @@ public class Inscripcion {
                 .build();
     }
 
+    public void actualizar(Alumno alumno, Grupo grupo) {
+
+        validarDatos(alumno, grupo);
+
+        this.alumno = alumno;
+        this.grupo = grupo;
+    }
+
     private static void validarDatos(Alumno alumno, Grupo grupo) {
 
         if (alumno == null) {

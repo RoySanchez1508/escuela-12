@@ -1,4 +1,4 @@
-package com.rodrigo.escuela.services.curso;
+package com.rodrigo.escuela.services.cursos;
 
 import com.rodrigo.escuela.dto.cursos.CursosRequest;
 import com.rodrigo.escuela.dto.cursos.CursosResponse;
@@ -42,14 +42,14 @@ public class CursoServiceImpl implements CursoService {
 
     @Override
     public CursosResponse registrar(CursosRequest request) {
-        log.info("Registrando nueva curso...");
+        log.info("Registrando nuevo curso...");
 
         validarDatosUnicos(request);
 
         Curso curso = cursoMapper.requestAEntidad(request);
         cursoRepository.saveAndFlush(curso);
 
-        log.info("Nueva aula {} registro", curso);
+        log.info("Nuevo curso {} registrado", curso.getId());
 
         return cursoMapper.entidadAResponse(curso);
     }
@@ -80,7 +80,7 @@ public class CursoServiceImpl implements CursoService {
 
         log.info("Eliminando curso con el id {}", id);
 
-        if(grupoRepository.existsByCurso(id))
+        if(grupoRepository.existsByCursoId(id))
             throw new EntidadRelacionadaException(
                     "No se puede eliminar el curso ya que: " +
                             "tiene grupos asignados "
@@ -90,7 +90,7 @@ public class CursoServiceImpl implements CursoService {
 
         cursoRepository.flush();
 
-        log.info("Curso con id {} eliminado", curso);
+        log.info("Curso con id {} eliminado", curso.getId());
     }
 
     private Curso obtenerCurso(Long id){
@@ -107,7 +107,7 @@ public class CursoServiceImpl implements CursoService {
 
     private void validarCambiosUnicos(CursosRequest request, Long id) {
 
-        log.info("Validadno cambio de aula unico... ");
+        log.info("Validando cambio de curso unico... ");
 
         if (cursoRepository.existsByNombreIgnoreCaseAndIdNot(request.nombre().trim(), id))
             throw new ConflictoException("Ya existe un curso con el nombre: " +

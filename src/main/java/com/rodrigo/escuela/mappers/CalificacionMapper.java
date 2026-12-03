@@ -7,25 +7,37 @@ import com.rodrigo.escuela.dto.datos.DatosInscripcion;
 import com.rodrigo.escuela.entities.Alumno;
 import com.rodrigo.escuela.entities.Calificacion;
 import com.rodrigo.escuela.entities.Inscripcion;
+import com.rodrigo.escuela.repositories.InscripcionRepository;
+import com.rodrigo.escuela.utils.ServiceUtils;
 import com.rodrigo.escuela.utils.StringCustomUtils;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 
 @Component
-public class CalificacionMapper {
+@RequiredArgsConstructor
+public class CalificacionMapper implements CommonMapper<CalificacionesRequest, CalificacionesResponse, Calificacion> {
 
-    public Calificacion requestAEntidad(CalificacionesRequest request, Inscripcion inscripcion){
+    private final InscripcionRepository inscripcionRepository;
 
-        return request == null
-                ? null
-                : Calificacion.create(
-                        request.idInscripcion(),
-                        inscripcion,
-                        request.calificacion(),
-                        LocalDate.now());
+    @Override
+    public Calificacion requestAEntidad(CalificacionesRequest request){
+
+        if (request == null)
+            return null;
+
+        Inscripcion inscripcion = ServiceUtils.obtenerEntidadException(
+                inscripcionRepository, request.idInscripcion(), Inscripcion.class);
+
+        return Calificacion.create(
+                request.idInscripcion(),
+                inscripcion,
+                request.calificacion(),
+                LocalDate.now());
     }
 
+    @Override
     public CalificacionesResponse entidadAResponse(Calificacion calificacion){
         return calificacion == null
                 ? null
@@ -47,7 +59,7 @@ public class CalificacionMapper {
                 StringCustomUtils.localDateString(inscripcion.getFechaInscripcion()));
     }
 
-    private static DatosAlumno aDatosAlumno(Alumno alumno) {
+    public static DatosAlumno aDatosAlumno(Alumno alumno) {
 
         if (alumno == null)
             return null;

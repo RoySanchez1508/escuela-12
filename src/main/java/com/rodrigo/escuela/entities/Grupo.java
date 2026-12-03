@@ -39,7 +39,7 @@ public class Grupo {
     @JoinColumn(name = "ID_AULA", nullable = false)
     private Aula aula;
 
-    @Column(name = "PERIODO", length = 20, nullable = false)
+    @Column(name = "PERIODO", length = 7, nullable = false)
     private String periodo;
 
     @Builder.Default
@@ -50,11 +50,6 @@ public class Grupo {
     @OneToMany(mappedBy = "grupo", fetch = FetchType.LAZY)
     private List<Horario> horarios = new ArrayList<>();
 
-    public boolean tieneTraslape(DiaSemana dia, String horaInicio, String horaFin) {
-
-        return horarios != null && horarios.stream()
-                .anyMatch(horario -> horario.traslapaCon(dia, horaInicio, horaFin));
-    }
 
     public static Grupo create(Curso curso, Maestro maestro, Aula aula, String periodo) {
         validarDatos(curso, maestro, aula, periodo);
@@ -78,22 +73,20 @@ public class Grupo {
         this.periodo = periodo.trim();
     }
 
-    private static void validarDatos(Curso curso, Maestro maestro,
-                                     Aula aula, String periodo) {
+    public static void validarDatos(
+            Curso curso, Maestro maestro, Aula aula, String periodo
+    ){
 
-        if (curso == null) {
-            throw new DatoInvalidoException("Curso requerido");
-        }
+        if(curso == null)
+            throw new DatoInvalidoException("El grupo es requerido");
 
-        if (maestro == null) {
-            throw new DatoInvalidoException("Maestro requerido");
-        }
+        if(maestro == null)
+            throw new DatoInvalidoException("El maestro es requerido");
 
-        if (aula == null) {
-            throw new DatoInvalidoException("Aula requerida");
-        }
+        if (aula == null)
+            throw new DatoInvalidoException("El aula es requerida");
 
-        StringCustomUtils.validarFormatoPeriodo(periodo,
-                "El periodo debe tener el formato yyyy-MM, por ejemplo 2026-01");
-    }
+        StringCustomUtils.validarFormatoPeriodo(periodo,"El periodo debe de tener el formato yyyy-dd");
+
+}
 }

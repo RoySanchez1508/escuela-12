@@ -10,7 +10,7 @@ import org.springframework.stereotype.Repository;
 public interface AlumnoRepository extends JpaRepository<Alumno, Long> {
 
     @Query(nativeQuery = true, value = """
-            SELECT GENERAR_MATRICULA(:nombre, :paterno. :materno) FROM DUAL
+            SELECT GENERAR_MATRICULA(:nombre, :paterno, :materno) FROM DUAL
             """)
 
     String generarMatricula(
@@ -19,7 +19,7 @@ public interface AlumnoRepository extends JpaRepository<Alumno, Long> {
         @Param("materno") String apellidoMaterno);
 
     @Query(nativeQuery = true, value = """
-            SELECT GENERAR_EMAIL(:nombre, :paterno. :materno) FROM DUAL
+            SELECT GENERAR_EMAIL(:nombre, :paterno, :materno) FROM DUAL
             """)
 
     String generarEmail(

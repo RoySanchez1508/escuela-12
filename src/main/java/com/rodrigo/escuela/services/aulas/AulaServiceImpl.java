@@ -3,7 +3,6 @@ package com.rodrigo.escuela.services.aulas;
 
 import com.rodrigo.escuela.dto.aulas.AulasRequest;
 import com.rodrigo.escuela.dto.aulas.AulasResponse;
-import com.rodrigo.escuela.dto.maestros.MaestrosRequest;
 import com.rodrigo.escuela.entities.Aula;
 import com.rodrigo.escuela.exceptions.ConflictoException;
 import com.rodrigo.escuela.exceptions.EntidadRelacionadaException;
@@ -51,7 +50,7 @@ public class AulaServiceImpl implements AulaService {
         Aula aula = aulaMapper.requestAEntidad(request);
         aulaRepository.saveAndFlush(aula);
 
-        log.info("Nueva aula {} registro", aula);
+        log.info("Nueva aula {} registrada", aula.getId());
 
         return aulaMapper.entidadAResponse(aula);
     }
@@ -82,15 +81,15 @@ public class AulaServiceImpl implements AulaService {
 
         if (grupoRepository.existsByAulaId(id))
             throw new EntidadRelacionadaException(
-                    "No se puede eliminar el alumno ya que: " +
-                            "tiene inscripciones asignadas ");
+                    "No se puede eliminar el aula ya que: " +
+                            "tiene grupos asignados ");
 
 
         aulaRepository.delete(aula);
 
         aulaRepository.flush();
 
-        log.info("Aula con id {} eliminado", aula);
+        log.info("Aula con id {} eliminada", aula.getId());
 
     }
 
@@ -100,7 +99,7 @@ public class AulaServiceImpl implements AulaService {
     }
 
     private void validarDatosUnicos(AulasRequest request) {
-        log.info("Validadno email unico... ");
+        log.info("Validando nombre unico... ");
 
         if (aulaRepository.existsByNombreIgnoreCase(request.nombre().trim()))
             throw new ConflictoException("Ya existe una aula con el nombre: " + request.nombre());

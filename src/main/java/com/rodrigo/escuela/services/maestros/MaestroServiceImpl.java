@@ -1,4 +1,4 @@
-package com.rodrigo.escuela.services.maestro;
+package com.rodrigo.escuela.services.maestros;
 
 import com.rodrigo.escuela.dto.maestros.MaestrosRequest;
 import com.rodrigo.escuela.dto.maestros.MaestrosResponse;
@@ -24,7 +24,7 @@ public class MaestroServiceImpl implements MaestroService {
 
     private final MaestroRepository maestroRepository;
 
-    private  final MaestroMapper maestroMapper;
+    private final MaestroMapper maestroMapper;
 
     private final GrupoRepository grupoRepository;
 
@@ -44,6 +44,8 @@ public class MaestroServiceImpl implements MaestroService {
         validarDatosUnicos(request);
 
         Maestro maestro = maestroMapper.requestAEntidad(request);
+
+        maestroRepository.saveAndFlush(maestro);
 
         log.info("Nuevo maestro {} registro", maestro.obtenerNombreCompleto());
 
@@ -66,7 +68,7 @@ public class MaestroServiceImpl implements MaestroService {
 
         maestroRepository.saveAndFlush(maestro);
 
-        log.info("Mestro {} actualizado", maestro.obtenerNombreCompleto());
+        log.info("Maestro {} actualizado", maestro.obtenerNombreCompleto());
 
         return maestroMapper.entidadAResponse(maestro);
     }
@@ -105,12 +107,12 @@ public class MaestroServiceImpl implements MaestroService {
     }
 
     private void validarDatosUnicos(MaestrosRequest request){
-        log.info("Validadno email unico... ");
+        log.info("Validando email unico... ");
 
         if (maestroRepository.existsByEmailIgnoreCase(request.email().trim()))
             throw new ConflictoException("Ya existe un maestro con el email: "+ request.email());
 
-        log.info("Validadno email unico... ");
+        log.info("Validando telefono unico... ");
 
         if (maestroRepository.existsByTelefono(request.telefono().trim()))
             throw new ConflictoException("Ya existe un maestro con el telefono: "+ request.telefono());

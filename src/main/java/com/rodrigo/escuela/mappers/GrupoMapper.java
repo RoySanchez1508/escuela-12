@@ -5,25 +5,50 @@ import com.rodrigo.escuela.dto.datos.DatosCurso;
 import com.rodrigo.escuela.dto.datos.DatosMaestro;
 import com.rodrigo.escuela.dto.grupos.GruposRequest;
 import com.rodrigo.escuela.dto.grupos.GruposResponse;
-import com.rodrigo.escuela.entities.*;
+import com.rodrigo.escuela.entities.Aula;
+import com.rodrigo.escuela.entities.Curso;
+import com.rodrigo.escuela.entities.Grupo;
+import com.rodrigo.escuela.entities.Horario;
+import com.rodrigo.escuela.entities.Maestro;
+import com.rodrigo.escuela.repositories.AulaRepository;
+import com.rodrigo.escuela.repositories.CursoRepository;
+import com.rodrigo.escuela.repositories.MaestroRepository;
+import com.rodrigo.escuela.utils.ServiceUtils;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 
 @Component
-public class GrupoMapper {
+@RequiredArgsConstructor
+public class GrupoMapper implements CommonMapper<GruposRequest, GruposResponse, Grupo> {
 
-    public Grupo requestAEntidad(GruposRequest request, Curso curso,
-                                 Maestro maestro, Aula aula){
+    private final CursoRepository cursoRepository;
+    private final MaestroRepository maestroRepository;
+    private final AulaRepository aulaRepository;
 
-        return request == null
-                ? null
-                : Grupo.create(
-                        curso,
-                        maestro,
-                        aula,
-                        request.periodo());
+    @Override
+    public Grupo requestAEntidad(GruposRequest request) {
+
+        if (request == null)
+            return null;
+
+        Curso curso = ServiceUtils.obtenerEntidadException(
+                cursoRepository, request.idCurso(), Curso.class);
+
+        Maestro maestro = ServiceUtils.obtenerEntidadException(
+                maestroRepository, request.idMaestro(), Maestro.class);
+
+        Aula aula = ServiceUtils.obtenerEntidadException(
+                aulaRepository, request.idAula(), Aula.class);
+
+        return Grupo.create(
+                curso,
+                maestro,
+                aula,
+                request.periodo());
     }
 
     public GruposResponse entidadAResponse(Grupo grupo){
@@ -52,10 +77,10 @@ public class GrupoMapper {
             return List.of();
 
         return grupo.getHorarios().stream()
-                .filter(java.util.Objects::nonNull)
+                .filter(Objects::nonNull)
                 .sorted(Comparator.comparing(Horario::getDiaSemana)
                         .thenComparing(Horario::getHoraInicio))
-                .map(HorarioMapper::formatear)
+                .map(Horario::obtenerHorarioCompleto)
                 .toList();
     }
 }
