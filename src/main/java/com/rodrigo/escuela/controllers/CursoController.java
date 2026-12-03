@@ -2,7 +2,7 @@ package com.rodrigo.escuela.controllers;
 
 import com.rodrigo.escuela.dto.cursos.CursosRequest;
 import com.rodrigo.escuela.dto.cursos.CursosResponse;
-import com.rodrigo.escuela.services.curso.CursoService;
+import com.rodrigo.escuela.services.cursos.CursoService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;

@@ -1,4 +1,4 @@
-package com.rodrigo.escuela.services.alumno;
+package com.rodrigo.escuela.services.alumnos;
 
 import com.rodrigo.escuela.dto.alumnos.AlumnosRequest;
 import com.rodrigo.escuela.dto.alumnos.AlumnosResponse;

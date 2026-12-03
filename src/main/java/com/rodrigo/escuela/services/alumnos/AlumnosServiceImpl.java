@@ -1,4 +1,4 @@
-package com.rodrigo.escuela.services.alumno;
+package com.rodrigo.escuela.services.alumnos;
 
 import com.rodrigo.escuela.dto.alumnos.AlumnosRequest;
 import com.rodrigo.escuela.dto.alumnos.AlumnosResponse;
@@ -36,6 +36,7 @@ public class AlumnosServiceImpl implements AlumnoService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public AlumnosResponse obtenerPorId(Long id) {
         return alumnoMapper.entidadAResponse(obtenerAlumno(id));
     }
@@ -52,7 +53,7 @@ public class AlumnosServiceImpl implements AlumnoService {
 
         alumnoRepository.saveAndFlush(alumno);
 
-        log.info("Muevo alumno {} registrado ", alumno.obtenerNombreCompleto());
+        log.info("Nuevo alumno {} registrado ", alumno.obtenerNombreCompleto());
 
         return alumnoMapper.entidadAResponse(alumno);
     }
@@ -97,7 +98,7 @@ public class AlumnosServiceImpl implements AlumnoService {
         alumnoRepository.delete(alumno);
         alumnoRepository.flush();
 
-        log.info("Alumno {} eleminado {}", alumno.obtenerNombreCompleto());
+        log.info("Alumno {} eliminado", alumno.obtenerNombreCompleto());
     }
 
     private Alumno obtenerAlumno(Long id){

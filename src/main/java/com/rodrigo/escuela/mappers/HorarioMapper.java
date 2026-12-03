@@ -6,36 +6,45 @@ import com.rodrigo.escuela.dto.horarios.HorariosResponse;
 import com.rodrigo.escuela.entities.Grupo;
 import com.rodrigo.escuela.entities.Horario;
 import com.rodrigo.escuela.enums.DiaSemana;
+import com.rodrigo.escuela.repositories.GrupoRepository;
+import com.rodrigo.escuela.utils.ServiceUtils;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component
-public class HorarioMapper {
+@RequiredArgsConstructor
+public class HorarioMapper implements CommonMapper<HorariosRequest, HorariosResponse, Horario> {
 
-    public Horario requestAEntidad(HorariosRequest request, Grupo grupo){
+    private final GrupoRepository grupoRepository;
 
-        return request == null
-                ? null
-                : Horario.create(
-                        grupo,
-                        DiaSemana.obtenerCategoriaPorDescripcion(request.dia()),
-                        request.horaInicio(),
-                        request.horaFin());
+    @Override
+    public Horario requestAEntidad(HorariosRequest request) {
+
+        if (request == null)
+            return null;
+
+        Grupo grupo = ServiceUtils.obtenerEntidadException(
+                grupoRepository, request.idGrupo(), Grupo.class);
+
+        return Horario.create(
+                grupo,
+                DiaSemana.obtenerCategoriaPorDescripcion(request.dia()),
+                request.horaInicio(),
+                request.horaFin());
     }
 
-    public HorariosResponse entidadAResponse(Horario horario){
-        return horario == null
+    @Override
+    public HorariosResponse entidadAResponse(Horario entidad) {
+        return entidad == null
                 ? null
                 : new HorariosResponse(
-                        horario.getId(),
-                        aDatosGrupo(horario.getGrupo()),
-                        formatear(horario));
+                        entidad.getId(),
+                        aDatosGrupo(entidad.getGrupo()),
+                        formatear(entidad));
     }
 
     public static String formatear(Horario horario) {
-        return String.format("%s %s - %s",
-                horario.getDiaSemana().getDescripcion(),
-                horario.getHoraInicio(),
-                horario.getHoraFin());
+        return horario.obtenerHorarioCompleto();
     }
 
     public static DatosGrupo aDatosGrupo(Grupo grupo) {

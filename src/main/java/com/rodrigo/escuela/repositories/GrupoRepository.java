@@ -11,5 +11,12 @@ public interface GrupoRepository extends JpaRepository<Grupo, Long> {
 
     boolean existsByAulaId(Long idAula);
 
-    boolean existsByCurso(Long idCurso);
+    boolean existsByCursoId(Long idCurso);
+
+    boolean existsByCursoIdAndMaestroIdAndAulaIdAndPeriodoIgnoreCase(
+            Long idCurso, Long idMaestro, Long idAula, String idPeriodo);
+
+    boolean existsByCursoIdAndMaestroIdAndAulaIdAndPeriodoIgnoreCaseAndIdNot(
+            Long idCurso, Long idMaestro, Long idAula, String idPeriodo, Long id);
+
 }

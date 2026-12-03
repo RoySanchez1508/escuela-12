@@ -61,6 +61,29 @@ public class Horario {
         this.horaFin = horaFin;
     }
 
+    public static void validarDatos(
+            Grupo grupo, DiaSemana diaSemana,
+            String horaInicio, String horaFin){
+
+        if(grupo == null)
+            throw new DatoInvalidoException("El grupo es requerido");
+
+        if(diaSemana == null)
+            throw new DatoInvalidoException("El dia es requerido");
+
+        StringCustomUtils.validarFormatoHora(horaInicio,
+                "La hora es requerida y tiene que tener formato HH:mm.");
+
+        StringCustomUtils.validarFormatoHora(horaFin,
+                "La hora es requerida y tiene que tener formato HH:mm.");
+
+        if (!LocalTime.parse(horaFin).isAfter(LocalTime.parse(horaInicio))) {
+            throw new DatoInvalidoException(
+                    "La hora de fin debe ser posterior a la hora de inicio");
+        }
+
+    }
+
     public boolean traslapaCon(DiaSemana dia, String horaInicio, String horaFin) {
 
         if (this.diaSemana != dia)
@@ -74,37 +97,11 @@ public class Horario {
         return otraInicio.isBefore(miFin) && miInicio.isBefore(otraFin);
     }
 
-    public boolean traslapaCon(Horario otro) {
+    public String obtenerHorarioCompleto(){
 
-        return otro != null && traslapaCon(
-                otro.getDiaSemana(), otro.getHoraInicio(), otro.getHoraFin());
-    }
-
-    private static void validarDatos(Grupo grupo,
-                                     DiaSemana dia,
-                                     String horaInicio,
-                                     String horaFin) {
-
-        if (grupo == null) {
-            throw new DatoInvalidoException("Grupo requerido");
-        }
-
-        if (dia == null) {
-            throw new DatoInvalidoException("Día requerido");
-        }
-
-        StringCustomUtils.validarFormatoHora(horaInicio,
-                "La hora de inicio debe tener el formato HH:mm");
-
-        StringCustomUtils.validarFormatoHora(horaFin,
-                "La hora de finalización debe tener el formato HH:mm");
-
-        LocalTime inicio = LocalTime.parse(horaInicio);
-        LocalTime fin = LocalTime.parse(horaFin);
-
-        if (!fin.isAfter(inicio)) {
-            throw new DatoInvalidoException(
-                    "La hora de finalización debe ser posterior a la de inicio");
-        }
+        return String.format("%s %s - %s",
+                this.getDiaSemana().getDescripcion(),
+                this.getHoraInicio(),
+                this.getHoraFin());
     }
 }
