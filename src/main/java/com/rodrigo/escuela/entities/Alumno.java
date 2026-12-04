@@ -61,13 +61,16 @@ public class Alumno {
     }
 
     public void asignarDatosAcademicos(String email, String matricula) {
-        StringCustomUtils.validarTamanio(email, 1,  200,
+        String emailLimpio = email == null ? null : email.trim();
+        String matriculaLimpia = matricula == null ? null : matricula.trim();
+
+        StringCustomUtils.validarTamanio(emailLimpio, 1,  200,
                  "El email es requerido y debe tener entre 1 y 100 caracteres");
-        StringCustomUtils.validarTamanio(matricula, 10,  10,
+        StringCustomUtils.validarTamanio(matriculaLimpia, 10,  10,
                  "La matrícula es requerida y debe tener exactamente 10 caracteres");
 
-        this.email = email.toLowerCase().trim();
-        this.matricula = matricula.trim();
+        this.email = emailLimpio.toLowerCase();
+        this.matricula = matriculaLimpia;
     }
 
     public boolean cambioEnDatos(String nombre, String apellidoPaterno, String apellidoMaterno) {

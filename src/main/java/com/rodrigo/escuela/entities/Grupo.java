@@ -52,25 +52,29 @@ public class Grupo {
 
 
     public static Grupo create(Curso curso, Maestro maestro, Aula aula, String periodo) {
-        validarDatos(curso, maestro, aula, periodo);
+        String periodoLimpio = periodo == null ? null : periodo.trim();
+
+        validarDatos(curso, maestro, aula, periodoLimpio);
 
         return Grupo.builder()
                 .curso(curso)
                 .maestro(maestro)
                 .aula(aula)
-                .periodo(periodo.trim())
+                .periodo(periodoLimpio)
                 .build();
     }
 
     public void actualizar(Curso curso, Maestro maestro,
                            Aula aula, String periodo) {
 
-        validarDatos(curso, maestro, aula, periodo);
+        String periodoLimpio = periodo == null ? null : periodo.trim();
+
+        validarDatos(curso, maestro, aula, periodoLimpio);
 
         this.curso = curso;
         this.maestro = maestro;
         this.aula = aula;
-        this.periodo = periodo.trim();
+        this.periodo = periodoLimpio;
     }
 
     public static void validarDatos(
